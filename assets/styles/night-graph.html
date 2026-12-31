@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=lib.css><body><script src=cues.js></script><script src=lib.js></script><script>
+// NIGHT GRAPH: a dark board where structure appears as light. Many faint options, one bright path.
+const BG = '#14130F', LINE = '#4A483F', TXT = '#F3EEDF', GOLD = '#F6C453', SKY = '#7CC4F5', F = {'font-family': 'News', 'font-weight': 500, fill: TXT}, MID = {'text-anchor': 'middle'}
+document.body.style.background = BG
+const at = [W(1, 'root'), W(1, 'com'), W(1, 'example.com')], as = W(1, 'asks'), bk = W(2, 'number'), op = W(2, 'page'), rand = rng(5)
+const world = G(), LV = [[960, 250], [820, 560], [1010, 880]], nodes = [], edges = []
+const link = (a, b, w, c, par = world) => S('path', {d: `M${a[0]} ${a[1]}C${a[0]} ${mix(a[1], b[1], .5)} ${b[0]} ${mix(a[1], b[1], .5)} ${b[0]} ${b[1]}`, fill: 'none', stroke: c, 'stroke-width': w}, par)
+for (let i = 0; i < 25; i++) { const x = 100 + i * 72; if (i != 10) { const b = [x, 560 + (rand() - .5) * 26]; edges.push([link(LV[0], b, 2.5, LINE), as + .15 + Math.abs(i - 12) * .03]); nodes.push([S('circle', {cx: b[0], cy: b[1], r: 9, fill: '#6B685C'}, world), as + .55 + Math.abs(i - 12) * .03]) } }
+for (let i = 0; i < 25; i++) { const x = 100 + i * 72; if (Math.abs(x - 1010) > 40) { const b = [x, 880 + (rand() - .5) * 26]; edges.push([link(LV[1], b, 2.5, LINE), at[0] + .15 + Math.abs(i - 11) * .02]); nodes.push([S('circle', {cx: b[0], cy: b[1], r: 7, fill: '#6B685C'}, world), at[0] + .4 + Math.abs(i - 11) * .02]) } }
+const hot = [link(LV[0], LV[1], 9, SKY), link(LV[1], LV[2], 9, SKY)], gold = [link(LV[0], LV[1], 11, GOLD), link(LV[1], LV[2], 11, GOLD)]
+const key = LV.map((q, i) => { const g = G(world); S('circle', {cx: q[0], cy: q[1], r: 22, fill: BG, stroke: SKY, 'stroke-width': 7}, g); const s = ['root', '.com', 'example.com'][i], w = [150, 170, 390][i], left = i == 1
+  S('rect', {x: q[0] + (left ? -w - 40 : 40), y: q[1] - 46, width: w, height: 88, fill: BG}, g); T(s, q[0] + (left ? -52 : 52), q[1] + 20, 72, {...F, 'text-anchor': left ? 'end' : 'start'}, g); return g })
+const spark = S('circle', {r: 16, fill: TXT}, world)
+// the name and the number share one line: letters land as digits
+const from = 'example.com', to = '192.0.2.7', big = 190, adv = 106
+const glyph = [...from].map(c => T(c, 0, 0, big, {...F, ...MID})), digit = [...to].map(c => T(c, 0, 0, big, {...F, ...MID, fill: GOLD}))
+const qm = T('= ?', 0, 0, big, {...F, fill: SKY})
+const wide = [...from].map(c => ({m: 1.55, '.': .55, l: .55}[c] || 1)), pos = wide.map((w, i) => wide.slice(0, i).reduce((a, b) => a + b, 0) + w / 2), tot = wide.reduce((a, b) => a + b, 0)
+const dw = [...to].map(c => c == '.' ? .5 : 1), dp = dw.map((w, i) => dw.slice(0, i).reduce((a, b) => a + b, 0) + w / 2 - 3.75)
+const pg = G(), title = T('example.com', 560, 580, 150, F); [[560, 700, 800, 7], [560, 750, 620, 7], [560, 800, 700, 7]].forEach(([x, y, w, h]) => S('rect', {x, y, width: w, height: h, fill: TXT}, pg)); const frame = S('path', {d: 'M430 170H1490V910H430ZM430 260H1490', fill: 'none', stroke: TXT, 'stroke-width': 5}, svg)
+function R(t) {
+  const up = p(t, W(1, 'So') - .1, .6, io), dn = p(t, bk + .55, .55, io), land = p(t, op - .1, .5, io)
+  // letters: centre, then shrink to the top while the graph works, then back
+  const s = mix(1, .42, up) + .58 * dn, y = mix(mix(600, 118, up), 600, dn), sh = p(t, W(0, 'number') - .3, .4, io) * (1 - up)
+  glyph.forEach((n, i) => { const x = 960 + (pos[i] - tot / 2) * adv * s - 130 * sh, q = p(t, .05 + i * .05, .35); put(n, {x, y: y + 40 * (1 - q), s, o: q * (1 - p(t, op - .1, .25)) * (1 - dn)}) })
+  put(qm, {x: 960 + tot / 2 * adv - 90, y: 600, o: p(t, W(0, 'number') - .1, .25) * (1 - p(t, W(1, 'So') - .15, .15))})
+  world.style.opacity = 1 - dn; world.setAttribute('transform', `translate(960 540) scale(${1 + .03 * clamp((t - as) / 6)}) translate(-960 -540)`)
+  edges.forEach(([n, a]) => draw(n, p(t, a, .5))); nodes.forEach(([n, a]) => (n.style.opacity = p(t, a, .2)))
+  key.forEach((g, i) => (g.style.opacity = p(t, at[i] - .15, .2))); hot.forEach((n, i) => draw(n, p(t, at[i + 1] - .45, .45, io)))
+  gold.forEach((n, i) => { const a = bk - .1 + (1 - i) * .3, l = n._l || (n._l = n.getTotalLength()), q = p(t, a, .3, io); n.style.strokeDasharray = `${l} ${l}`; n.style.strokeDashoffset = -l * (1 - q); n.style.visibility = q > 0 ? 'visible' : 'hidden' })
+  const run = [[hot[0], at[1] - .45], [hot[1], at[2] - .45]].find(([, a]) => t > a && t < a + .45); spark.style.opacity = run ? 1 : 0; if (run) { const q = along(run[0], io((t - run[1]) / .45)); spark.setAttribute('cx', q.x); spark.setAttribute('cy', q.y) }
+  // digits are born at the last node, line up in the centre, then rest inside the page
+  digit.forEach((n, i) => { const b = p(t, at[2] + .15 + i * .035, .25), q = p(t, bk + .4 + i * .04, .55, io), s2 = mix(1, .3, land); put(n, {x: mix(1215 + dp[i] * 36, 960 + dp[i] * 104 * s2, q), y: mix(985, mix(610, 235, land), q), s: mix(.36, s2, q), o: b}) })
+  put(title, {y: 40 * (1 - p(t, op + .2, .4)), o: p(t, op + .2, .3)}); draw(frame, p(t, op - .15, .6, io)); [...pg.children].forEach((n, i) => put(n, {sx: p(t, op + .2 + i * .1, .4), ox: 560}))
+}
+R(0)
+</script>

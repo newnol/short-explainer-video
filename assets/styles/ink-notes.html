@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=lib.css><body><script src=cues.js></script><script src=lib.js></script><script>
+// INK NOTES: one big sheet, pen lines that draw themselves, one warm accent, camera travels to each new note.
+const PAPER = '#F7F1E3', INK = '#1F2A44', HOT = '#D9481C', H = {'font-family': 'Hand', fill: INK}
+document.body.style.background = PAPER
+const world = G(), rand = rng(11), j = n => (rand() - .5) * n
+for (let y = 60; y < 1900; y += 62) S('path', {d: `M-900 ${y}H4200`, stroke: '#DCE3E6', 'stroke-width': 2}, world)
+const pen = (d, w = 6, c = INK) => S('path', {d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, world)
+const line = (x1, y1, x2, y2) => { const n = Math.max(2, Math.hypot(x2 - x1, y2 - y1) / 90 | 0); let s = ''; for (let i = 1; i <= n; i++) s += `L${mix(x1, x2, i / n) + j(5)} ${mix(y1, y2, i / n) + j(5)}`; return s }
+const box = (x, y, w, h) => `M${x + j(6)} ${y + j(6)}` + line(x, y, x + w, y) + line(x + w, y, x + w, y + h) + line(x + w, y + h, x, y + h) + line(x, y + h, x - 3, y - 8)
+const arrow = (x1, y1, x2, y2, bend, c, w = 6) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + bend, a = Math.atan2(y2 - my, x2 - mx), h = k => `L${x2 - 34 * Math.cos(a + k)} ${y2 - 34 * Math.sin(a + k)}M${x2} ${y2}`; return pen(`M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}${h(.5)}${h(-.5)}`, w, c) }
+const items = [], add = (n, t, d = .5) => (items.push([n, t, d]), n), words = [], say = (s, x, y, size, t, a = {}) => (words.push([T('', x, y, size, {...H, ...a}, world), s, t]))
+const br = W(1, 'browser'), as = W(1, 'asks'), rs = W(1, 'resolver'), at = [W(1, 'root'), W(1, 'com'), W(1, 'example.com')], bk = W(2, 'number')
+add(pen(box(140, 260, 760, 520)), .05, .7); add(pen(`M140 360${line(140, 360, 900, 360)}`), .4, .3); [190, 235, 280].forEach((x, i) => add(pen(`M${x} 310a12 12 0 1 0 .1 0`, 5), .5 + i * .06, .15))
+say('example.com', 205, 560, 132, .3); add(pen(`M205 610${line(205, 610, 830, 604)}`, 8, HOT), W(0, 'name') + .1, .3)
+say('? ? ? ?', 300, 730, 110, W(0, 'number') - .15, {fill: HOT})
+// resolver: a person with a phone book
+add(pen('M1500 420a78 78 0 1 0 .1 0M1500 576C1390 590 1350 660 1344 780M1500 576C1610 590 1650 660 1656 780M1290 780H1710M1330 780V900M1670 780V900'), br, .8)
+add(pen('M1476 488a5 5 0 1 0 .1 0M1524 488a5 5 0 1 0 .1 0M1474 524q26 20 52 0', 5), br + .5, .3); add(pen('M1420 776v-70q40 -22 80 0q40 -22 80 0v70M1500 706v70', 5), br + .6, .4)
+say('resolver', 1400, 985, 84, rs - .2); add(arrow(930, 520, 1370, 500, -120, INK), as - .1, .5); say('which number?', 960, 380, 66, as)
+const door = (x, y, name, reply, t, hot) => { add(pen(box(x, y, 210, 330)), t - .25, .45); add(pen(`M${x + 170} ${y + 170}a9 9 0 1 0 .1 0`, 6), t + .1, .15); say(name, x + 250, y + 110, 88, t - .05); say(reply, x + 250, y + 220, 74, t + .3, hot ? {fill: HOT} : {}) }
+door(2300, 40, 'root', 'try .com', at[0]); door(2300, 480, '.com', 'try example.com', at[1]); door(2300, 920, 'example.com', '192.0.2.7', at[2], 1)
+add(arrow(1690, 520, 2270, 220, -60, INK), at[0] - .4, .35); add(arrow(1710, 640, 2270, 640, -40, INK), at[1] - .4, .35); add(arrow(1700, 760, 2270, 1080, 60, INK), at[2] - .4, .35)
+const home = add(arrow(2280, 1190, 930, 700, 330, HOT, 11), bk, .8)
+const page = add(pen(`M205 440${line(205, 440, 620, 440)}M205 660${line(205, 660, 520, 660)}M205 715${line(205, 715, 480, 715)}${box(610, 640, 220, 105)}`, 7, HOT), W(2, 'page') - .05, .7)
+const cam = [[0, 520, 520, 1.45], [br - .1, 520, 520, 1.45], [br + .55, 1120, 640, 1.02], [at[0] - .55, 1160, 640, 1], [at[0] + .05, 2180, 470, .9], [at[1] - .3, 2190, 480, .9], [at[1] + .3, 2220, 560, .86], [at[2] - .3, 2220, 570, .86], [at[2] + .3, 2240, 660, .78], [bk - .15, 2240, 665, .77], [bk + 1.0, 1560, 650, .62], [99, 1540, 645, .625]]
+function R(t) {
+  let i = cam.findIndex((c, k) => t < cam[k + 1][0]); const a = cam[i], b = cam[i + 1], e = io(clamp((t - a[0]) / (b[0] - a[0]))), z = Math.exp(mix(Math.log(a[3]), Math.log(b[3]), e))
+  world.setAttribute('transform', `translate(960 540) scale(${z}) rotate(${Math.sin(t * .7) * .25}) translate(${-mix(a[1], b[1], e)} ${-mix(a[2], b[2], e)})`)
+  items.forEach(([n, s, d]) => draw(n, p(t, s, d, x => x * (2 - x)))); words.forEach(([n, s, a]) => type(n, s, (t - a) / (s.length * .035)))
+  words[1][0].style.opacity = 1 - p(t, W(2, 'page') - .3, .2)
+}
+R(0)
+</script>

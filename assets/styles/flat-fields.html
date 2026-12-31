@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=lib.css><body><script src=cues.js></script><script src=lib.js></script><script>
+// FLAT FIELDS: full-bleed colour per act, hard edges, big type, blocks that stay and change.
+const C = {a: '#FFD23F', b: '#2560A8', c: '#0E7A5F', ink: '#14213A', w: '#fff'}, HEAVY = {'font-family': 'Inter', 'font-weight': 700, 'letter-spacing': -1}, MONO = {'font-family': 'Mono', 'font-weight': 700}
+const t2 = L(1).start - .15, t3 = L(2).start - .1
+S('rect', {width: 1920, height: 1080, fill: C.a})
+const name = T('', 210, 480, 190, {...MONO, fill: C.ink})
+const half = G(); S('rect', {y: 600, width: 1920, height: 480, fill: C.ink}, half); const q = [0, 1, 2, 3].map(i => T('?', 262 + i * 440, 905, 230, {...MONO, fill: C.a}, half))
+const dots = [0, 1, 2].map(i => S('rect', {x: 540 + i * 440, y: 870, width: 34, height: 34, fill: C.a}, half))
+const blue = S('rect', {height: 1080, y: 0, fill: C.b}), green = S('rect', {height: 1080, y: 0, fill: C.c})
+const links = [0, 1, 2].map(() => S('path', {fill: 'none', stroke: C.w, 'stroke-width': 10})), hop = S('path', {fill: 'none', stroke: C.w, 'stroke-width': 10, d: 'M380 540H620'})
+const rows = [['root', 'ask .com'], ['.com', 'ask example.com'], ['example.com', '192.0.2.7']].map(([n, a], i) => {
+  const g = G(), y = 110 + i * 300; S('rect', {x: 1140, y, width: 720, height: 260, fill: C.ink}, g)
+  T(n, 1180, y + 92, 60, {...HEAVY, fill: C.w}, g)
+  const r = G(g); S('rect', {x: 1180, y: y + 130, width: a.length * 31 + 48, height: 92, fill: i == 2 ? C.a : C.w}, r); T(a, 1204, y + 194, 52, {...MONO, fill: C.ink}, r); return {g, r, y}
+})
+const res = G(); S('rect', {x: 620, y: 110, width: 300, height: 860, fill: C.w}, res); T('resolver', 652, 190, 54, {...HEAVY, fill: C.ink}, res)
+const br = G(), brR = S('rect', {fill: C.ink}, br), brT = T('browser', 92, 190, 54, {...HEAVY, fill: C.w}, br)
+const page = G(); T('example.com', 170, 290, 120, {...HEAVY, fill: C.ink, 'letter-spacing': -4}, page)
+const bars = [[170, 380, 980, 34], [170, 440, 860, 34], [170, 500, 920, 34], [170, 620, 480, 280], [690, 620, 460, 280], [1240, 200, 510, 700]].map(([x, y, w, h], i) => S('rect', {x, y, width: w, height: h, fill: [C.ink, C.ink, C.ink, C.b, C.a, C.c][i]}, page))
+const ask = G(); S('rect', {width: 420, height: 92, fill: C.w}, ask); T('example.com?', 22, 62, 52, {...MONO, fill: C.ink}, ask)
+const num = G(); S('rect', {width: 320, height: 100, fill: C.a}, num); T('192.0.2.7', 20, 68, 52, {...MONO, fill: C.ink}, num)
+const at = [W(1, 'root'), W(1, 'com'), W(1, 'example.com')]
+function R(t) {
+  type(name, 'example.com', p(t, .1, .8, x => x) + .1)
+  const h = p(t, W(0, 'But'), .5, io); put(half, {y: 480 * (1 - h)}); put(name, {y: -90 * h})
+  q.forEach((n, i) => put(n, {y: 60 * (1 - p(t, W(0, 'number') - .25 + i * .09, .3)), o: p(t, W(0, 'number') - .25 + i * .09, .15)}))
+  const w = p(t, t2, .55, io), g = p(t, t3 + .95, .5, io), on = w > 0 ? 1 : 0
+  blue.setAttribute('x', 1920 * (1 - w)); blue.setAttribute('width', 1920 * w); green.setAttribute('x', 1920 * (1 - g)); green.setAttribute('width', 1920 * g)
+  const b = p(t, t2 + .1, .5), pg = p(t, W(2, 'page') - .1, .5, io)
+  brR.setAttribute('x', mix(60, 100, pg)); brR.setAttribute('y', mix(110, 90, pg)); brR.setAttribute('width', mix(320, 1720, pg)); brR.setAttribute('height', mix(860, 890, pg)); brR.setAttribute('fill', pg > .5 ? C.w : C.ink)
+  put(br, {x: -400 * (1 - b), o: on}); brT.style.opacity = 1 - p(t, W(2, 'page') - .2, .15)
+  put(res, {y: 1100 * (1 - p(t, W(1, 'browser') - .1, .5)) , x: 1500 * g, o: on})
+  draw(hop, p(t, W(1, 'asks') - .1, .3)); hop.style.opacity = 1 - g
+  const k = p(t, W(1, 'asks') + .05, .7, io); put(ask, {x: mix(60, 700, k), y: 494, o: t > W(1, 'asks') + .05 && k < 1 ? 1 : 0})
+  rows.forEach((r, i) => { const a = at[i] - .15; put(r.g, {x: 800 * (1 - p(t, a, .4)) + 900 * g}); put(r.r, {sx: p(t, a + .32, .3), ox: 1180})
+    links[i].setAttribute('d', `M920 ${r.y + 130}H1140`); draw(links[i], p(t, a - .05, .25)); links[i].style.opacity = 1 - g })
+  const f = p(t, W(2, 'number') - .05, .95, io); put(num, {x: f < .5 ? mix(1180, 600, f * 2) : mix(600, 60, f * 2 - 1), y: mix(836, 490, clamp(f * 2)), o: t > W(2, 'number') - .05 && pg < .4 ? 1 : 0})
+  put(page, {o: p(t, W(2, 'page') + .25, .15)}); bars.forEach((n, i) => put(n, {sx: p(t, W(2, 'page') + .3 + i * .09, .4), ox: +n.getAttribute('x')}))
+}
+R(0)
+</script>

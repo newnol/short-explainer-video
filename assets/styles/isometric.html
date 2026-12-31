@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=lib.css><body><script src=cues.js></script><script src=lib.js></script><script>
+// ISOMETRIC: a small model on a table. Solid blocks, three-tone shading, a ball that carries the message.
+const BG = '#D3EAE2', NAVY = ['#31456F', '#20304F', '#17233C'], CORAL = ['#FF8A6B', '#EE6547', '#C94C31'], WHITE = ['#FFFFFF', '#E3E8EE', '#C6CFDA'], GOLD = '#F5B83D', INK = '#17233C'
+document.body.style.background = BG
+const world = G(), C30 = Math.cos(Math.PI / 6), iso = (x, y, z = 0) => [(x - y) * C30, (x + y) / 2 - z], P = a => a.map(q => iso(...q).map(v => v.toFixed(1)).join(',')).join(' ')
+const FONT = {'font-family': 'Inter', 'font-weight': 700, 'letter-spacing': -1}
+function block(x, y, w, d, h, c, par = world) { // x,y = back corner on the floor; h grows upward
+  const g = G(par); S('polygon', {points: P([[x, y + d + 26], [x + w + 26, y + d + 26], [x + w + 26, y], [x + w, y], [x, y + d]]), fill: '#B4D3C8', 'data-shadow': 1}, g)
+  const b = G(g), f = S('polygon', {fill: c[1]}, b), r = S('polygon', {fill: c[2]}, b), top = S('polygon', {fill: c[0]}, b), face = G(b)
+  g.grow = q => { const z = h * q; g.style.visibility = q > 0 ? 'visible' : 'hidden'
+    f.setAttribute('points', P([[x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, z], [x, y + d, z]])); r.setAttribute('points', P([[x + w, y, 0], [x + w, y + d, 0], [x + w, y + d, z], [x + w, y, z]])); top.setAttribute('points', P([[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]]))
+    const [a, e] = iso(x, y, z); face.setAttribute('transform', `matrix(${C30} .5 ${-C30} .5 ${a} ${e})`) }
+  g.face = face; return g }
+const at = [W(1, 'root'), W(1, 'com'), W(1, 'example.com')], br = W(1, 'browser'), rs = W(1, 'resolver'), as = W(1, 'asks'), bk = W(2, 'number'), op = W(2, 'page')
+const path = (a, b) => { const [x1, y1] = iso(...a), [x2, y2] = iso(...b); return S('path', {d: `M${x1} ${y1}L${x2} ${y2}`, stroke: '#9CC4B7', 'stroke-width': 16, 'stroke-linecap': 'round', fill: 'none'}, world) }
+const roads = [path([-330, 130], [30, 130]), path([330, 60], [530, -200]), path([330, 130], [640, 130]), path([330, 200], [530, 460])]
+// draw back to front so nearer blocks cover farther ones
+const root = block(470, -430, 330, 300, 90, WHITE), com = block(600, -20, 330, 300, 90, WHITE), laptop = block(-820, -90, 480, 440, 46, NAVY), resolver = block(40, 0, 280, 260, 230, CORAL), site = block(470, 390, 330, 300, 90, WHITE)
+const servers = [root, com, site]; [['root', 66], ['.com', 74], ['example', 62]].forEach(([s, z], i) => { T(s, 30, 100, z, {...FONT, fill: INK}, servers[i].face); servers[i].tag = S('rect', {x: 30, y: 160, width: 270, height: 100, fill: i == 2 ? GOLD : '#C6CFDA'}, servers[i].face); servers[i].txt = T(['ask .com', 'ask example', '192.0.2.7'][i], 46, 226, [52, 42, 50][i], {...FONT, fill: INK}, servers[i].face) })
+T('resolver', 24, 150, 58, {...FONT, fill: '#fff'}, resolver.face)
+S('rect', {x: 28, y: 28, width: 424, height: 384, fill: '#fff'}, laptop.face); const nm = T('', 50, 110, 62, {...FONT, fill: INK, 'letter-spacing': -2}, laptop.face), nn = T('number?', 50, 200, 62, {...FONT, fill: CORAL[1], 'letter-spacing': -2}, laptop.face)
+const pics = [[50, 150, 380, 26], [50, 196, 320, 26], [50, 250, 180, 140], [250, 250, 180, 140]].map(([x, y, width, height], i) => S('rect', {x, y, width, height, fill: [NAVY[0], NAVY[0], CORAL[0], GOLD][i]}, laptop.face))
+const shade = S('ellipse', {rx: 24, ry: 12, fill: '#000', opacity: .18}, world), ball = S('circle', {r: 27, fill: INK}, world), tag = G(); S('rect', {x: -170, y: -58, width: 340, height: 92, fill: GOLD}, tag); T('192.0.2.7', 0, 8, 58, {...FONT, fill: INK, 'text-anchor': 'middle'}, tag)
+const lapT = [-560, 130, 46], resT = [180, 130, 230], srv = [[635, -280, 90], [765, 130, 90], [635, 540, 90]]
+const hops = [[as, .6, lapT, resT, 200], ...at.flatMap((s, i) => [[s - .38, .38, resT, srv[i], 130], [s + .45, .3, srv[i], resT, 130]]).slice(0, 5), [bk - .05, .5, srv[2], resT, 170], [bk + .5, .5, resT, lapT, 220]]
+const cam = [[0, -560, 130, 1.75], [br - .1, -540, 130, 1.7], [br + .7, -180, 110, 1.2], [at[0] - .5, -160, 110, 1.18], [at[0] + .15, 137, 107, .78], [99, 137, 107, 1.2]]
+function R(t) {
+  const i = cam.findIndex((c, k) => t < cam[k + 1][0]), a = cam[i], b = cam[i + 1], e = io(clamp((t - a[0]) / (b[0] - a[0]))), [cx, cy] = iso(mix(a[1], b[1], e), mix(a[2], b[2], e))
+  world.setAttribute('transform', `translate(960 560) scale(${mix(a[3], b[3], e)}) translate(${-cx} ${-cy})`)
+  laptop.grow(p(t, -.3, .6, back)); resolver.grow(p(t, br, .55, back)); servers.forEach((s, k) => { s.grow(p(t, at[k] - .5, .5, back)); const q = p(t, at[k] + .1, .25); put(s.tag, {sx: q, ox: 30}); s.txt.style.opacity = q })
+  draw(roads[0], p(t, as - .2, .35)); at.forEach((s, k) => draw(roads[k + 1], p(t, s - .5, .3)))
+  type(nm, 'example.com', (t - .15) / .7 + .1); nn.style.opacity = p(t, W(0, 'number') - .15, .2) * (1 - p(t, op - .15, .15)); pics.forEach((n, k) => put(n, {sy: p(t, op + k * .1, .35), oy: +n.getAttribute('y') + +n.getAttribute('height')}))
+  let pos = null; for (const [s, d, f, g, h] of hops) if (t >= s && t <= s + d) { const q = io((t - s) / d); pos = [mix(f[0], g[0], q), mix(f[1], g[1], q), mix(f[2], g[2], q) + Math.sin(q * Math.PI) * h + 27, mix(f[2], g[2], q)] }
+  for (const [k, s] of at.entries()) if (!pos && k < 2 && t > s && t < s + .45) pos = [srv[k][0], srv[k][1], srv[k][2] + 27 + Math.abs(Math.sin((t - s) * 7)) * 30, srv[k][2]]
+  if (pos) { const [x, y] = iso(pos[0], pos[1], pos[2]), [u, v] = iso(pos[0], pos[1], pos[3]); ball.setAttribute('cx', x); ball.setAttribute('cy', y); shade.setAttribute('cx', u); shade.setAttribute('cy', v); ball.setAttribute('fill', t > bk - .1 ? GOLD : INK) }
+  ball.style.opacity = pos ? 1 : 0; shade.style.opacity = pos ? .18 : 0
+  put(tag, {x: 1620, y: mix(190, 160, p(t, op + .1, .4)), o: p(t, op + .1, .2)})
+}
+R(0)
+</script>

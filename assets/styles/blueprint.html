@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=lib.css><body><script src=cues.js></script><script src=lib.js></script><script>
+// BLUEPRINT: a drawing of the machine. Thin white lines, right-angled routes, one bright signal doing the work.
+const BG = '#0B3A66', LN = '#DCEBFA', DIM = '#6FA3D0', SIG = '#FFC94A', M = {'font-family': 'Mono', 'font-weight': 500, fill: LN}
+document.body.style.background = BG
+const world = G(); let d = ''; for (let i = -10; i < 60; i++) d += `M${i * 60} -600V1800M-600 ${i * 60}H3000`; S('path', {d, stroke: '#164A7B', 'stroke-width': 2, fill: 'none'}, world)
+const ln = (d, w = 4, c = LN, a = {}) => S('path', {d, fill: 'none', stroke: c, 'stroke-width': w, ...a}, world), rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`
+const at = [W(1, 'root'), W(1, 'com'), W(1, 'example.com')], br = W(1, 'browser'), as = W(1, 'asks'), bk = W(2, 'number'), op = W(2, 'page')
+const strokes = [], add = (n, t, q = .5) => (strokes.push([n, t, q]), n), fades = [], lab = (s, x, y, size, t, a = {}, par = world) => { const n = T(s, x, y, size, {...M, ...a}, par); fades.push([n, t]); return n }
+add(ln(rect(120, 300, 480, 420)), 0, .6); add(ln('M120 372H600'), .3, .3); lab('browser', 120, 270, 44, .1)
+const field = T('', 150, 470, 54, {...M, 'font-weight': 700, fill: SIG}, world), need = T('number: ?', 150, 600, 54, M, world)
+add(ln(rect(140, 535, 440, 92), 3, DIM, {'stroke-dasharray': '12 10'}), 99); const slot = ln(rect(140, 535, 440, 92), 3, DIM)
+add(ln(rect(840, 360, 300, 300)), br, .5); add(ln('M890 430h200M890 480h200M890 530h200M890 580h130', 4, DIM), br + .3, .4); lab('resolver', 840, 330, 44, W(1, 'resolver') - .2)
+const regs = [['root', ['.org', '.net', '.com'], 'see .com'], ['.com', ['alpha', 'beta', 'example'], 'see example.com'], ['example.com', ['mail', 'docs', 'www'], '192.0.2.7']].map(([n, r, a], i) => {
+  const y = 90 + i * 330, t = at[i]; add(ln(rect(1400, y, 260, 240)), t - .45, .45); add(ln(`M1400 ${y + 80}h260M1400 ${y + 160}h260`, 3, DIM), t - .2, .3); lab(n, 1690, y + 40, 44, t - .2, {'font-weight': 700})
+  const hl = S('rect', {x: 1404, width: 252, height: 76, fill: SIG}, world), rows = r.map((s, k) => lab(s, 1424, y + 54 + k * 80, 38, t - .1)); const ans = lab(a, 1690, y + 212, 40, t + .42, {fill: SIG}); return {y, hl, rows, t}
+})
+const pipe = [ln('M600 480H840', 4), ln('M1140 420H1240V210H1400', 4), ln('M1140 510H1400', 4), ln('M1140 600H1240V870H1400', 4)]
+add(pipe[0], as - .25, .3); [0, 1, 2].forEach(i => add(pipe[i + 1], at[i] - .5, .35))
+const glow = pipe.map(n => ln(n.getAttribute('d'), 12, SIG)), pulse = S('circle', {r: 17, fill: SIG}, world)
+// dimension line under the whole drawing: how far the question went
+add(ln('M120 1010H1660M120 990v40M1660 990v40', 3, DIM), bk + .2, .6); const dim = lab('one name in, one number out', 560, 996, 40, bk + .7)
+const pg = G(world); S('rect', {x: 124, y: 376, width: 472, height: 340, fill: LN}, pg); T('example.com', 150, 450, 50, {...M, 'font-weight': 700, fill: BG}, pg); const pb = [[150, 490, 420, 22], [150, 530, 360, 22], [150, 580, 200, 110], [370, 580, 200, 110]].map(([x, y, width, height]) => S('rect', {x, y, width, height, fill: BG}, pg))
+const run = (t, a, path, d, rev) => { const q = clamp((t - a) / d); return q > 0 && q < 1 ? along(path, rev ? 1 - io(q) : io(q)) : null }
+const cam = [[0, 360, 480, 1.8], [br - .1, 375, 485, 1.76], [br + .7, 700, 505, 1.45], [at[0] - .5, 720, 505, 1.42], [at[0] + .1, 1085, 545, .91], [99, 1085, 545, .89]]
+function R(t) {
+  const i = cam.findIndex((c, k) => t < cam[k + 1][0]), a = cam[i], b = cam[i + 1], e = i == cam.length - 2 ? clamp((t - a[0]) / 8) : io(clamp((t - a[0]) / (b[0] - a[0])))
+  world.setAttribute('transform', `translate(960 540) scale(${mix(a[3], b[3], e)}) translate(${-mix(a[1], b[1], e)} ${-mix(a[2], b[2], e)})`)
+  strokes.forEach(([n, s, d]) => draw(n, p(t, s, d, io))); fades.forEach(([n, s]) => (n.style.opacity = p(t, s, .2)))
+  type(field, 'example.com', (t - .15) / .6 + .1); const got = t > bk + .95; need.textContent = got ? '192.0.2.7' : 'number: ?'; need.style.opacity = p(t, W(0, 'need') - .1, .2); need.setAttribute('fill', got ? SIG : LN); slot.style.opacity = p(t, W(0, 'need') - .1, .2); slot.setAttribute('stroke', got ? SIG : DIM)
+  regs.forEach((r, i) => { const k = clamp((t - r.t - .02) / .3), row = Math.min(2, Math.floor(k * 3)); r.hl.setAttribute('y', r.y + 2 + row * 80); r.hl.style.opacity = t > r.t ? 1 : 0; r.rows.forEach((n, m) => n.setAttribute('fill', t > r.t && m == row ? BG : LN)) })
+  const h = [run(t, as, pipe[0], .55), ...at.flatMap((s, i) => [run(t, s - .3, pipe[i + 1], .3), run(t, s + .36, pipe[i + 1], .22, 1)]), run(t, bk, pipe[3], .5, 1), run(t, bk + .5, pipe[0], .45, 1)].find(Boolean)
+  pulse.style.opacity = h ? 1 : 0; if (h) { pulse.setAttribute('cx', h.x); pulse.setAttribute('cy', h.y) }
+  glow.forEach((n, i) => { n.style.opacity = i == 0 ? p(t, bk + .5, .3) : i == 3 ? p(t, bk, .3) : 0 })
+  put(pg, {o: p(t, op, .25)}); pb.forEach((n, i) => put(n, {sx: p(t, op + .1 + i * .08, .3), ox: +n.getAttribute('x')}))
+}
+R(0)
+</script>
